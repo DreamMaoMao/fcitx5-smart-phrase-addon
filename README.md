@@ -22,6 +22,11 @@ The automatic vocabulary is capped at 3000 entries. When the limit is exceeded,
 the least recently seen managed entry is removed. Unmanaged manual entries do
 not count toward or participate in that eviction.
 
+Automatically learned entries that have not been used for 30 days are removed
+once by Fcitx's first idle autosave or shutdown save after startup. Later saves
+do not scan for expiry again. Manual entries outside the managed block never
+expire.
+
 ## Dependencies
 
 Arch Linux build dependencies:

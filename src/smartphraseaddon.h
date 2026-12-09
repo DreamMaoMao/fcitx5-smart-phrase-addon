@@ -15,6 +15,7 @@
 #include <fcitx/instance.h>
 #include <memory>
 #include <string>
+#include <vector>
 
 namespace fcitx::smartphrase {
 
@@ -52,6 +53,7 @@ private:
     std::unique_ptr<EventSourceTime> flushTimer_;
     std::vector<std::unique_ptr<HandlerTableEntry<EventHandler>>> watchers_;
     bool urgentFlush_ = false;
+    bool expiryChecked_ = false;
 };
 
 } // namespace fcitx::smartphrase

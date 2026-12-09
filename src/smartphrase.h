@@ -76,6 +76,7 @@ public:
 
     void loadCustomPhrase(std::istream &in);
     void saveCustomPhrase(std::ostream &out, std::string_view currentContent);
+    bool pruneExpired();
 
     std::size_t size() const { return entries_.size(); }
     bool dirty() const { return changed_; }

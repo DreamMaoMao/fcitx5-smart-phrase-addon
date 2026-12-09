@@ -22,6 +22,8 @@ constexpr int wholeCommitEvidence = 5;
 constexpr int splitPenalty = 4;
 constexpr int promotionThreshold = 6;
 constexpr size_t maxEntries = 3000;
+constexpr int64_t expirationMilliseconds =
+    30LL * 24 * 60 * 60 * 1000;
 constexpr std::string_view managedBegin = "# BEGIN fcitx5-smart-phrase";
 constexpr std::string_view managedEnd = "# END fcitx5-smart-phrase";
 
@@ -419,6 +421,17 @@ void Store::enforceLimit() {
         }
         entries_.erase(oldest);
     }
+}
+
+bool Store::pruneExpired() {
+    const auto currentTime = currentTimestamp();
+    const auto oldSize = entries_.size();
+    std::erase_if(entries_, [currentTime](const auto &item) {
+        return currentTime - item.second.lastSeen > expirationMilliseconds;
+    });
+    const bool changed = entries_.size() != oldSize;
+    changed_ = changed_ || changed;
+    return changed;
 }
 
 std::unordered_set<std::string>

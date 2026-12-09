@@ -366,6 +366,10 @@ void SmartPhraseAddon::reloadPinyinCustomPhrase() {
 }
 
 void SmartPhraseAddon::save() {
+    if (!expiryChecked_) {
+        expiryChecked_ = true;
+        store_.pruneExpired();
+    }
     if (!flushNow()) {
         SMARTPHRASE_ERROR() << "Failed to flush smart phrase entries.";
     }

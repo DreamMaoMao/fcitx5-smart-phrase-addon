@@ -7,6 +7,7 @@
 #include "smartphraseaddon.h"
 #include <algorithm>
 #include <cctype>
+#include <fcitx-config/iniparser.h>
 #include <fcitx-config/rawconfig.h>
 #include <fcitx-utils/capabilityflags.h>
 #include <fcitx-utils/event.h>
@@ -50,6 +51,7 @@ std::string extractPinyin(std::string_view text) {
 SmartPhraseAddon::SmartPhraseAddon(Instance *instance)
     : instance_(instance),
       factory_([this](InputContext &) { return new SessionProperty; }) {
+    reloadConfig();
     instance_->inputContextManager().registerProperty("smartPhraseState",
                                                       &factory_);
 
@@ -65,6 +67,25 @@ SmartPhraseAddon::SmartPhraseAddon(Instance *instance)
     }
 
     watchEvents();
+}
+
+void SmartPhraseAddon::reloadConfig() {
+    readAsIni(config_, "conf/smartphrase.conf");
+    applyConfig();
+}
+
+void SmartPhraseAddon::setConfig(const RawConfig &config) {
+    config_.load(config, true);
+    safeSaveAsIni(config_, "conf/smartphrase.conf");
+    applyConfig();
+}
+
+void SmartPhraseAddon::applyConfig() {
+    const auto maxEntries = config_.maxEntries.value();
+    store_.setMaxEntries(static_cast<std::size_t>(maxEntries));
+    if (store_.dirty()) {
+        scheduleFlush(true);
+    }
 }
 
 SmartPhraseAddon::~SmartPhraseAddon() {

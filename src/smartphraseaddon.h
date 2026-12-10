@@ -7,8 +7,10 @@
 #define _FCITX_SMARTPHRASEADDON_H_
 
 #include "smartphrase.h"
+#include <fcitx-config/configuration.h>
 #include <fcitx-utils/eventloopinterface.h>
 #include <fcitx-utils/handlertable.h>
+#include <fcitx-utils/i18n.h>
 #include <fcitx/addoninstance.h>
 #include <fcitx/event.h>
 #include <fcitx/inputcontextproperty.h>
@@ -18,6 +20,12 @@
 #include <vector>
 
 namespace fcitx::smartphrase {
+
+FCITX_CONFIGURATION(
+    SmartPhraseConfig,
+    Option<int, IntConstrain> maxEntries{
+        this, "MaxEntries", _("自动词条上限"), 500,
+        IntConstrain(1, 10000)};);
 
 class SessionProperty : public InputContextProperty {
 public:
@@ -31,9 +39,13 @@ public:
     explicit SmartPhraseAddon(Instance *instance);
     ~SmartPhraseAddon() override;
 
+    void reloadConfig() override;
     void save() override;
+    const Configuration *getConfig() const override { return &config_; }
+    void setConfig(const RawConfig &config) override;
 
 private:
+    void applyConfig();
     void watchEvents();
     void handleKeyEvent(KeyEvent &event, EventWatcherPhase phase);
     void handleCommit(CommitStringEvent &event);
@@ -47,6 +59,7 @@ private:
     bool isPinyin(InputContext *inputContext) const;
 
     Instance *instance_;
+    SmartPhraseConfig config_;
     FactoryFor<SessionProperty> factory_;
     Store store_;
     uint64_t lastInputTime_ = now(CLOCK_MONOTONIC);

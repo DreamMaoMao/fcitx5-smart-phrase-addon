@@ -18,9 +18,10 @@ Manual `customphrase` editing remains supported. Content outside the managed
 markers is preserved. Existing manual entries take precedence and are not
 duplicated by the addon.
 
-The automatic vocabulary is capped at 3000 entries. When the limit is exceeded,
-the least recently seen managed entry is removed. Unmanaged manual entries do
-not count toward or participate in that eviction.
+The automatic vocabulary limit defaults to 500 entries and can be changed in
+the Fcitx5 addon settings (`MaxEntries`, from 1 to 10000). When the limit is
+exceeded, the least recently seen managed entry is removed. Unmanaged manual
+entries do not count toward or participate in that eviction.
 
 Automatically learned entries that have not been used for 30 days are removed
 once by Fcitx's first idle autosave or shutdown save after startup. Later saves

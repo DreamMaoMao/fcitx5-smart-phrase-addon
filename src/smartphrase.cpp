@@ -21,7 +21,6 @@ constexpr int correctionEvidence = 3;
 constexpr int wholeCommitEvidence = 5;
 constexpr int splitPenalty = 4;
 constexpr int promotionThreshold = 6;
-constexpr size_t maxEntries = 3000;
 constexpr int64_t expirationMilliseconds =
     30LL * 24 * 60 * 60 * 1000;
 constexpr std::string_view managedBegin = "# BEGIN fcitx5-smart-phrase";
@@ -406,7 +405,8 @@ int Store::confidenceForText(std::string_view text) const {
 }
 
 void Store::enforceLimit() {
-    while (entries_.size() > maxEntries) {
+    bool changed = false;
+    while (entries_.size() > maxEntries_) {
         auto oldest = std::min_element(
             entries_.begin(), entries_.end(), [](const auto &lhs,
                                                 const auto &rhs) {
@@ -420,7 +420,14 @@ void Store::enforceLimit() {
             break;
         }
         entries_.erase(oldest);
+        changed = true;
     }
+    changed_ = changed_ || changed;
+}
+
+void Store::setMaxEntries(std::size_t maxEntries) {
+    maxEntries_ = std::max<std::size_t>(1, maxEntries);
+    enforceLimit();
 }
 
 bool Store::pruneExpired() {
@@ -558,6 +565,7 @@ std::string Store::removeManagedBlock(std::string_view content) {
 void Store::saveCustomPhrase(std::ostream &out,
                              std::string_view currentContent) {
     Store persisted;
+    persisted.maxEntries_ = maxEntries_;
     std::istringstream persistedInput{std::string(currentContent)};
     persisted.loadCustomPhrase(persistedInput);
     for (const auto &[key, entry] : persisted.entries_) {

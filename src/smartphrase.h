@@ -68,6 +68,8 @@ private:
 
 class Store {
 public:
+    void setMaxEntries(std::size_t maxEntries);
+
     bool observeCorrection(const Candidate &candidate);
     bool observeWholeCommit(
         const std::vector<libime::HistoryBigram::WordWithCode> &words);
@@ -106,6 +108,7 @@ private:
 
     bool changed_ = false;
     int64_t lastTimestamp_ = 0;
+    std::size_t maxEntries_ = 500;
     std::unordered_map<std::string, Entry> entries_;
 };
 
